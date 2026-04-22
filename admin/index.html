@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — VOID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+body { padding-top: 60px; }
+.admin-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 2.5rem; }
+.admin-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; padding-bottom:1rem; border-bottom:1px solid var(--border); }
+.admin-header h1 { font-family: var(--font-display); font-size:2.5rem; letter-spacing:.08em; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2.5rem; }
+.stat-card { background:var(--bg2); border:1px solid var(--border); padding:1.5rem; }
+.stat-label { font-family:var(--font-mono); font-size:.7rem; letter-spacing:.15em; color:var(--text-muted); text-transform:uppercase; margin-bottom:.5rem; }
+.stat-value { font-family:var(--font-display); font-size:2rem; letter-spacing:.04em; color:var(--accent-hot); }
+.section-title { font-family:var(--font-display); font-size:1.3rem; letter-spacing:.08em; margin-bottom:1rem; }
+table { width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.78rem; }
+th { text-align:left; padding:.7rem 1rem; border-bottom:1px solid var(--border); color:var(--text-dim); letter-spacing:.1em; text-transform:uppercase; }
+td { padding:.75rem 1rem; border-bottom:1px solid var(--border); color:var(--text); }
+tr:hover td { background:var(--bg2); }
+.status-badge { display:inline-block; padding:.2rem .6rem; font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; border-radius:2px; }
+.status-pending { background:#1a1500; color:#d4ff00; border:1px solid #2a2800; }
+.status-processing { background:#001520; color:#00d4ff; border:1px solid #00354a; }
+.status-shipped { background:#001510; color:#00ff88; border:1px solid #003522; }
+.status-delivered { background:#101010; color:#888; border:1px solid var(--border); }
+.status-cancelled { background:#1a0000; color:#ff5555; border:1px solid #3a0000; }
+.inventory-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:.5rem; margin-top:.5rem; }
+.inv-badge { background:var(--bg2); border:1px solid var(--border); padding:.6rem; text-align:center; }
+.inv-badge .size { font-family:var(--font-mono); font-size:.65rem; color:var(--text-muted); }
+.inv-badge .stock { font-family:var(--font-display); font-size:1.3rem; color:var(--text); }
+.inv-badge.low .stock { color:#ff5555; }
+.back-link { font-family:var(--font-mono); font-size:.75rem; color:var(--text-muted); text-decoration:none; }
+.back-link:hover { color:var(--text); }
+select.status-select { background:var(--bg); border:1px solid var(--border); color:var(--text); font-family:var(--font-mono); font-size:.72rem; padding:.3rem .5rem; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">VOID</a>
+  <div class="nav-right">
+    <a href="../index.html" class="back-link">← Storefront</a>
+  </div>
+</nav>
+
+<div class="admin-wrap">
+  <div class="admin-header">
+    <h1>ADMIN PANEL</h1>
+    <span style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)" id="lastUpdated"></span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">—</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="statRevenue">—</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="statPending">—</div></div>
+    <div class="stat-card"><div class="stat-label">Units Sold</div><div class="stat-value" id="statUnits">—</div></div>
+  </div>
+
+  <!-- Inventory -->
+  <div style="margin-bottom:2.5rem">
+    <div class="section-title">INVENTORY — VOID Heavyweight Hoodie</div>
+    <div class="inventory-grid" id="inventoryGrid">Loading...</div>
+  </div>
+
+  <!-- Orders -->
+  <div class="section-title">ORDERS</div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Date</th><th>Customer</th><th>Email</th>
+          <th>Items</th><th>Total</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTable"><tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:2rem">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadAdmin() {
+  try {
+    const res = await fetch('admin_api.php');
+    const data = await res.json();
+
+    document.getElementById('statOrders').textContent = data.stats.total_orders;
+    document.getElementById('statRevenue').textContent = '$' + parseFloat(data.stats.revenue || 0).toFixed(0);
+    document.getElementById('statPending').textContent = data.stats.pending;
+    document.getElementById('statUnits').textContent = data.stats.units_sold;
+    document.getElementById('lastUpdated').textContent = 'Updated: ' + new Date().toLocaleTimeString();
+
+    // Inventory
+    document.getElementById('inventoryGrid').innerHTML = data.inventory.map(s => `
+      <div class="inv-badge ${s.stock<5?'low':''}">
+        <div class="size">${s.size}</div>
+        <div class="stock">${s.stock}</div>
+      </div>
+    `).join('');
+
+    // Orders
+    if (!data.orders.length) {
+      document.getElementById('ordersTable').innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:2rem">No orders yet.</td></tr>';
+    } else {
+      document.getElementById('ordersTable').innerHTML = data.orders.map(o => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${new Date(o.created_at).toLocaleDateString()}</td>
+          <td>${o.first_name} ${o.last_name}</td>
+          <td>${o.email}</td>
+          <td style="font-size:.7rem">${o.items}</td>
+          <td>$${parseFloat(o.total).toFixed(2)}</td>
+          <td>
+            <select class="status-select" onchange="updateStatus(${o.id},this.value)">
+              ${['pending','processing','shipped','delivered','cancelled'].map(s=>
+                `<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+  } catch(e) {
+    document.getElementById('ordersTable').innerHTML = '<tr><td colspan="7" style="color:#ff5555;text-align:center;padding:2rem">Could not connect. Is XAMPP running?</td></tr>';
+  }
+}
+
+async function updateStatus(orderId, status) {
+  const fd = new FormData();
+  fd.append('order_id', orderId);
+  fd.append('status', status);
+  await fetch('admin_api.php?action=update_status', {method:'POST',body:fd});
+}
+
+loadAdmin();
+setInterval(loadAdmin, 30000);
+</script>
+</body>
+</html>

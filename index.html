@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOID — Blank Black Hoodie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">VOID</a>
+  <div class="nav-right">
+    <a href="cart.html" class="cart-link">
+      <span class="cart-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+      </span>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-label">01 — THE ONLY ONE</p>
+    <h1 class="hero-title">VOID</h1>
+    <p class="hero-sub">Heavyweight Hoodie</p>
+  </div>
+  <div class="hero-visual">
+    <div class="hoodie-display">
+      <svg viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg" class="hoodie-svg">
+        <!-- Hood -->
+        <path d="M100 60 Q160 20 220 60 Q200 100 160 110 Q120 100 100 60Z" fill="#111"/>
+        <!-- Body -->
+        <path d="M60 120 L100 60 Q130 75 160 78 Q190 75 220 60 L260 120 L240 280 H80 Z" fill="#0a0a0a"/>
+        <!-- Left sleeve -->
+        <path d="M60 120 L20 200 L40 210 L80 150 Z" fill="#0d0d0d"/>
+        <!-- Right sleeve -->
+        <path d="M260 120 L300 200 L280 210 L240 150 Z" fill="#0d0d0d"/>
+        <!-- Pocket -->
+        <rect x="115" y="210" width="90" height="45" rx="4" fill="#0f0f0f" stroke="#1a1a1a" stroke-width="1"/>
+        <!-- Ribbing bottom -->
+        <rect x="80" y="275" width="160" height="18" rx="3" fill="#0f0f0f"/>
+        <!-- Drawstring -->
+        <line x1="140" y1="78" x2="130" y2="130" stroke="#1c1c1c" stroke-width="2"/>
+        <line x1="180" y1="78" x2="190" y2="130" stroke="#1c1c1c" stroke-width="2"/>
+        <!-- Subtle shading -->
+        <path d="M160 78 L160 280" stroke="#161616" stroke-width="1" opacity="0.5"/>
+      </svg>
+      <div class="hoodie-glow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT SECTION -->
+<section class="product" id="product">
+  <div class="product-details">
+    <div class="product-info">
+      <span class="product-tag">400gsm · French Terry · Oversized</span>
+      <h2 class="product-name">VOID Heavyweight Hoodie</h2>
+      <p class="product-desc">The definitive blank black hoodie. No logos. No noise. Just weight. Dropped shoulders, unstructured hood, kangaroo pocket. Washes dark, stays dark.</p>
+      
+      <div class="product-specs">
+        <div class="spec"><span>Material</span><span>100% Cotton — 400gsm</span></div>
+        <div class="spec"><span>Fit</span><span>Oversized / Dropped Shoulder</span></div>
+        <div class="spec"><span>Color</span><span>Pitch Black</span></div>
+        <div class="spec"><span>Care</span><span>Cold Wash, Tumble Low</span></div>
+      </div>
+
+      <div class="price-row">
+        <span class="price" id="productPrice">$69.99</span>
+        <span class="shipping-note">Free shipping over $100</span>
+      </div>
+
+      <!-- Size selector -->
+      <div class="size-section">
+        <div class="size-label">Select Size <span class="size-guide-link" onclick="toggleSizeGuide()">Size Guide</span></div>
+        <div class="size-grid" id="sizeGrid">
+          <!-- Populated by JS -->
+        </div>
+        <div class="size-guide" id="sizeGuide" style="display:none">
+          <table>
+            <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th><th>Sleeve (in)</th></tr></thead>
+            <tbody>
+              <tr><td>XS</td><td>40</td><td>26</td><td>32</td></tr>
+              <tr><td>S</td><td>43</td><td>27</td><td>33</td></tr>
+              <tr><td>M</td><td>46</td><td>28</td><td>34</td></tr>
+              <tr><td>L</td><td>49</td><td>29</td><td>35</td></tr>
+              <tr><td>XL</td><td>52</td><td>30</td><td>36</td></tr>
+              <tr><td>XXL</td><td>55</td><td>31</td><td>37</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Qty -->
+      <div class="qty-row">
+        <label>Qty</label>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(-1)">−</button>
+          <span id="qtyDisplay">1</span>
+          <button onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- Add to cart -->
+      <button class="btn-add" id="addToCartBtn" onclick="addToCart()">ADD TO CART</button>
+      <div class="add-feedback" id="addFeedback"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="footer-logo">VOID</span>
+    <span class="footer-copy">© 2025 VOID. All rights reserved.</span>
+    <a href="cart.html" class="footer-cart">Cart →</a>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+let selectedSize = null;
+let qty = 1;
+
+async function loadProduct() {
+  try {
+    const res = await fetch('php/product.php?id=1');
+    const data = await res.json();
+    renderSizes(data.sizes);
+  } catch(e) {
+    // Fallback sizes if PHP not running
+    renderSizes([
+      {size:'XS',stock:10},{size:'S',stock:25},{size:'M',stock:40},
+      {size:'L',stock:40},{size:'XL',stock:25},{size:'XXL',stock:10}
+    ]);
+  }
+}
+
+function renderSizes(sizes) {
+  const grid = document.getElementById('sizeGrid');
+  grid.innerHTML = sizes.map(s => `
+    <button class="size-btn ${s.stock===0?'out':''}"
+      onclick="selectSize('${s.size}',${s.stock})"
+      ${s.stock===0?'disabled':''}
+      data-size="${s.size}">${s.size}</button>
+  `).join('');
+}
+
+function selectSize(size, stock) {
+  selectedSize = size;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-size="${size}"]`).classList.add('active');
+}
+
+function changeQty(delta) {
+  qty = Math.max(1, qty + delta);
+  document.getElementById('qtyDisplay').textContent = qty;
+}
+
+async function addToCart() {
+  if (!selectedSize) {
+    showFeedback('Please select a size', 'error'); return;
+  }
+  const btn = document.getElementById('addToCartBtn');
+  btn.textContent = 'ADDING...';
+  btn.disabled = true;
+
+  try {
+    const fd = new FormData();
+    fd.append('product_id', '1');
+    fd.append('size', selectedSize);
+    fd.append('quantity', qty);
+    const res = await fetch('php/cart.php?action=add', {method:'POST', body:fd});
+    const data = await res.json();
+    if (data.success) {
+      updateCartCount(data.cart_count);
+      showFeedback('Added to cart ✓', 'success');
+      btn.textContent = 'ADDED ✓';
+      setTimeout(()=>{btn.textContent='ADD TO CART';btn.disabled=false;}, 2000);
+    } else {
+      showFeedback(data.error || 'Error adding to cart', 'error');
+      btn.textContent = 'ADD TO CART'; btn.disabled = false;
+    }
+  } catch(e) {
+    showFeedback('Could not connect. Is XAMPP running?', 'error');
+    btn.textContent = 'ADD TO CART'; btn.disabled = false;
+  }
+}
+
+function showFeedback(msg, type) {
+  const el = document.getElementById('addFeedback');
+  el.textContent = msg;
+  el.className = 'add-feedback ' + type;
+  setTimeout(()=>el.textContent='', 3000);
+}
+
+function toggleSizeGuide() {
+  const g = document.getElementById('sizeGuide');
+  g.style.display = g.style.display === 'none' ? 'block' : 'none';
+}
+
+loadProduct();
+loadCartCount();
+</script>
+</body>
+</html>

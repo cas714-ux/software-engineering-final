@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — VOID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">VOID</a>
+  <div class="nav-right">
+    <a href="cart.html" class="cart-link active">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">YOUR CART</h1>
+  </div>
+
+  <div class="cart-layout" id="cartLayout">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="footer-logo">VOID</span>
+    <span class="footer-copy">© 2025 VOID. All rights reserved.</span>
+    <a href="index.html" class="footer-cart">← Shop</a>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+async function loadCart() {
+  try {
+    const res = await fetch('php/cart.php?action=get');
+    const data = await res.json();
+    renderCart(data.cart);
+    updateCartCount(data.count);
+  } catch(e) {
+    document.getElementById('cartLayout').innerHTML = '<p class="empty-cart">Could not load cart. Is XAMPP running?</p>';
+  }
+}
+
+function renderCart(cart) {
+  const layout = document.getElementById('cartLayout');
+  if (!cart.items || cart.items.length === 0) {
+    layout.innerHTML = `
+      <div class="empty-cart-state">
+        <p class="empty-cart">Your cart is empty.</p>
+        <a href="index.html" class="btn-add" style="display:inline-block;text-decoration:none;margin-top:1rem">SHOP NOW</a>
+      </div>`;
+    return;
+  }
+
+  const shipping = cart.subtotal >= 100 ? 0 : 8.99;
+  const total = cart.subtotal + shipping;
+
+  layout.innerHTML = `
+    <div class="cart-items">
+      ${cart.items.map(item => `
+        <div class="cart-item" id="item-${item.product_id}-${item.size}">
+          <div class="cart-item-img">
+            <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M35 22 Q60 8 85 22 Q78 38 60 42 Q42 38 35 22Z" fill="#111"/>
+              <path d="M18 45 L35 22 Q48 28 60 30 Q72 28 85 22 L102 45 L95 110 H25 Z" fill="#0a0a0a"/>
+              <path d="M18 45 L4 78 L14 82 L28 58 Z" fill="#0d0d0d"/>
+              <path d="M102 45 L116 78 L106 82 L92 58 Z" fill="#0d0d0d"/>
+              <rect x="40" y="80" width="40" height="18" rx="2" fill="#0f0f0f"/>
+            </svg>
+          </div>
+          <div class="cart-item-details">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-size">Size: ${item.size}</div>
+            <div class="cart-item-price">$${parseFloat(item.price).toFixed(2)}</div>
+          </div>
+          <div class="cart-item-qty">
+            <button onclick="updateItem(${item.product_id},'${item.size}',${item.quantity-1})">−</button>
+            <span>${item.quantity}</span>
+            <button onclick="updateItem(${item.product_id},'${item.size}',${item.quantity+1})">+</button>
+          </div>
+          <div class="cart-item-total">$${item.line_total.toFixed(2)}</div>
+          <button class="cart-item-remove" onclick="removeItem(${item.product_id},'${item.size}')">✕</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="cart-summary">
+      <div class="summary-box">
+        <h3 class="summary-title">ORDER SUMMARY</h3>
+        <div class="summary-line"><span>Subtotal</span><span>$${cart.subtotal.toFixed(2)}</span></div>
+        <div class="summary-line"><span>Shipping</span><span>${shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2)}</span></div>
+        ${shipping > 0 ? `<div class="summary-free-note">Add $${(100-cart.subtotal).toFixed(2)} more for free shipping</div>` : ''}
+        <div class="summary-line total-line"><span>TOTAL</span><span>$${total.toFixed(2)}</span></div>
+        <a href="checkout.html" class="btn-add" style="display:block;text-align:center;text-decoration:none;margin-top:1.5rem">CHECKOUT</a>
+        <a href="index.html" class="continue-shopping">← Continue Shopping</a>
+      </div>
+    </div>
+  `;
+}
+
+async function updateItem(product_id, size, quantity) {
+  const fd = new FormData();
+  fd.append('product_id', product_id);
+  fd.append('size', size);
+  fd.append('quantity', quantity);
+  const res = await fetch('php/cart.php?action=update', {method:'POST',body:fd});
+  const data = await res.json();
+  renderCart(data.cart);
+  updateCartCount(data.cart.items.reduce((a,i)=>a+i.quantity,0));
+}
+
+async function removeItem(product_id, size) {
+  const fd = new FormData();
+  fd.append('product_id', product_id);
+  fd.append('size', size);
+  const res = await fetch('php/cart.php?action=remove', {method:'POST',body:fd});
+  const data = await res.json();
+  renderCart(data.cart);
+  updateCartCount(data.cart.items.reduce((a,i)=>a+i.quantity,0));
+}
+
+loadCart();
+</script>
+</body>
+</html>
