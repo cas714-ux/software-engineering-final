@@ -2,10 +2,10 @@
 // ============================================
 // Database Configuration
 // ============================================
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');       // XAMPP default
-define('DB_PASS', '');           // XAMPP default (empty)
-define('DB_NAME', 'hoodie_store');
+define('DB_HOST', 'sql5.freesqldatabase.com');
+define('DB_USER', 'sql5824047');       // XAMPP default
+define('DB_PASS', 'cmy6fqDKuJ');           // XAMPP default (empty)
+define('DB_NAME', 'sql5824047');
 
 function getDB() {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);

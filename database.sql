@@ -3,8 +3,7 @@
 -- Run this in phpMyAdmin or MySQL CLI
 -- ============================================
 
-CREATE DATABASE IF NOT EXISTS hoodie_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE hoodie_store;
+
 
 -- Products table
 CREATE TABLE products (
@@ -53,7 +52,6 @@ CREATE TABLE orders (
     shipping_address TEXT,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
 
