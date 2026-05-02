@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — VOID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+body { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+.login-box {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 3rem;
+}
+.login-logo {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  letter-spacing: .12em;
+  text-align: center;
+  margin-bottom: .3rem;
+}
+.login-subtitle {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .2em;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 2.5rem;
+  text-transform: uppercase;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin-bottom: 1rem;
+}
+.form-group label {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.form-group input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: .75rem 1rem;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+}
+.form-group input:focus { border-color: var(--text-dim); }
+.error-msg {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: #ff5555;
+  min-height: 1.2em;
+  margin-bottom: .5rem;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="login-logo">VOID</div>
+  <div class="login-subtitle">Admin Access</div>
+
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="admin" autocomplete="username">
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter') login()">
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+  <button class="btn-add" onclick="login()" id="loginBtn">LOGIN</button>
+</div>
+
+<script>
+async function login() {
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('errorMsg');
+  err.textContent = '';
+  btn.textContent = 'CHECKING...';
+  btn.disabled = true;
+
+  const fd = new FormData();
+  fd.append('username', document.getElementById('username').value);
+  fd.append('password', document.getElementById('password').value);
+
+  try {
+    const res = await fetch('auth.php', {method:'POST', body:fd});
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = 'index.html';
+    } else {
+      err.textContent = data.error || 'Invalid credentials';
+      btn.textContent = 'LOGIN';
+      btn.disabled = false;
+    }
+  } catch(e) {
+    err.textContent = 'Connection error.';
+    btn.textContent = 'LOGIN';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

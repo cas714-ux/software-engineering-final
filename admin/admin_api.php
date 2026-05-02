@@ -2,6 +2,13 @@
 header('Content-Type: application/json');
 require_once '../php/config.php';
 
+// Block access if not logged in
+if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
 $db = getDB();
 $action = $_GET['action'] ?? 'get';
 

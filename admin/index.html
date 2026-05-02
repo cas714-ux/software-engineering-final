@@ -49,7 +49,10 @@ select.status-select { background:var(--bg); border:1px solid var(--border); col
 <div class="admin-wrap">
   <div class="admin-header">
     <h1>ADMIN PANEL</h1>
-    <span style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)" id="lastUpdated"></span>
+    <div style="display:flex;align-items:center;gap:1.5rem">
+      <span style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)" id="lastUpdated"></span>
+      <button onclick="logout()" style="font-family:var(--font-mono);font-size:.72rem;background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:.4rem .9rem;cursor:pointer;letter-spacing:.08em;">LOGOUT</button>
+    </div>
   </div>
 
   <!-- Stats -->
@@ -135,7 +138,21 @@ async function updateStatus(orderId, status) {
   await fetch('admin_api.php?action=update_status', {method:'POST',body:fd});
 }
 
-loadAdmin();
+async function checkAuth() {
+  try {
+    const res = await fetch('auth.php?action=check');
+    const data = await res.json();
+    if (!data.logged_in) window.location.href = 'login.html';
+    else loadAdmin();
+  } catch(e) { window.location.href = 'login.html'; }
+}
+
+async function logout() {
+  await fetch('auth.php?action=logout');
+  window.location.href = 'login.html';
+}
+
+checkAuth();
 setInterval(loadAdmin, 30000);
 </script>
 </body>
